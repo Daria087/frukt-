@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fruktspill</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            background: #87CEEB;
+        }
+        .basket {
+            position: absolute;
+            bottom: 20px;
+            left: calc(50% - 50px);
+            width: 100px;
+            height: 50px;
+            background-color: brown;
+            border-radius: 10px;
+        }
+        .fruit {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background-color: red;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+    <div class="basket" id="basket"></div>
+    <script>
+        const basket = document.getElementById('basket');
+        const fruits = ['apple', 'banana', 'orange'];
+        const fruitColors = { 'apple': 'red', 'banana': 'yellow', 'orange': 'orange' };
+        let basketPosition = window.innerWidth / 2 - 50;
+        
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowLeft' && basketPosition > 0) {
+                basketPosition -= 10;
+            } else if (event.key === 'ArrowRight' && basketPosition < window.innerWidth - 100) {
+                basketPosition += 10;
+            }
+            basket.style.left = `${basketPosition}px`;
+        });
+
+        function createFruit() {
+            const fruit = document.createElement('div');
+            const fruitType = fruits[Math.floor(Math.random() * fruits.length)];
+            fruit.className = 'fruit';
+            fruit.style.backgroundColor = fruitColors[fruitType];
+            fruit.style.left = `${Math.floor(Math.random() * (window.innerWidth - 50))}px`;
+            fruit.style.top = '0px';
+            document.body.appendChild(fruit);
+            return fruit;
+        }
+
+        function dropFruit(fruit) {
+            let fruitPosition = 0;
+            const interval = setInterval(() => {
+                fruitPosition += 5;
+                fruit.style.top = `${fruitPosition}px`;
+                if (fruitPosition > window.innerHeight - 70) {
+                    clearInterval(interval);
+                    document.body.removeChild(fruit);
+                } else if (fruitPosition > window.innerHeight - 70 && fruit.offsetLeft > basketPosition && fruit.offsetLeft < basketPosition + 100) {
+                    clearInterval(interval);
+                    document.body.removeChild(fruit);
+                }
+            }, 50);
+        }
+
+        function gameLoop() {
+            const fruit = createFruit();
+            dropFruit(fruit);
+            setTimeout(gameLoop, 2000);
+        }
+
+        gameLoop();
+    </script>
+</body>
+</html>
